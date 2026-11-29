@@ -22,9 +22,23 @@ return {
       "ObsidianLink", "ObsidianToggleCheckbox", "ObsidianOpen",
     },
     dependencies = { "nvim-lua/plenary.nvim" },
+    -- obsidian v3 的 workspace 解析是 strict 的：库目录不存在时，client 构造会直接
+    -- 抛 FileNotFoundError（打开任意 .md 就会炸在 setup 里）。这里在加载前兜底建库，
+    -- 目录被移动/删除也只会自动重建，不会再抛错。
+    init = function()
+      local vault = vim.fn.expand("~/notes")
+      if vim.fn.isdirectory(vault) == 0 then
+        vim.fn.mkdir(vault .. "/daily", "p")
+        vim.notify_once(
+          ("[notes] 笔记库 %s 不存在，已创建空目录"):format(vault),
+          vim.log.levels.WARN
+        )
+      end
+    end,
     opts = {
       workspaces = {
-        { name = "personal", path = "~/notes" },
+        -- 绝对路径：避免 `~` 的展开时机依赖 cwd/env
+        { name = "personal", path = vim.fn.expand("~/notes") },
       },
       daily_notes = {
         folder = "daily",
