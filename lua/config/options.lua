@@ -193,10 +193,16 @@ if vim.g.neovide then
   -- Cursor particle effect — pixie-dust trail behind cursor when moving.
   -- Modes: "" (off) | "railgun" | "torpedo" | "pixiedust" | "sonicboom"
   --        | "ripple" | "wireframe"
+  -- Perf note (measured macOS/Retina): the particle system keeps Neovide
+  -- rendering at display rate for as long as particles are alive, so
+  -- lifetime = "how long the window keeps repainting after each cursor move".
+  -- 2.5s was paying ~2.5s of full-window repaint per move; 0.7s turned out too
+  -- short to see (dust vanished before it read as a trail). 1.2s is the middle
+  -- ground — full trail, tail ~2x shorter than before. Lower it if it gets hot.
   vim.g.neovide_cursor_vfx_mode              = "pixiedust"
   vim.g.neovide_cursor_vfx_particle_density  = 20.0
   vim.g.neovide_cursor_vfx_particle_speed    = 18.0
-  vim.g.neovide_cursor_vfx_particle_lifetime = 2.5
+  vim.g.neovide_cursor_vfx_particle_lifetime = 1.2
   vim.g.neovide_cursor_vfx_opacity           = 240.0
 
   -- Floating windows: rounded corners + soft drop shadow (IDE-style depth).
@@ -217,12 +223,14 @@ if vim.g.neovide then
   vim.g.neovide_position_animation_length   = 0.10
 
   -- Refresh rate.
-  -- NOTE: on macOS vsync can't be disabled (Metal presents in sync with the
-  -- display), so `neovide_refresh_rate` is effectively a no-op here — Neovide
-  -- renders at the display rate whenever anything animates. The CPU fix is not
-  -- the fps but removing what animates continuously (the breathing cursor, now
-  -- off above). These values only matter on Linux/Windows.
-  vim.g.neovide_refresh_rate                = 30
+  -- config.toml sets `vsync = false` — that is what makes these two values take
+  -- effect on macOS; with vsync on, Metal presents at the display rate and both
+  -- are ignored (which is why this used to be a no-op here).
+  -- Measured on this machine, markdown buffer, breathing cursor on:
+  --   120 fps (vsync) = 21.8% of one core | 60 fps = 15.7% | 30 fps = 9.1%
+  -- 60 is the balance point (cursor fades are still smooth); 30 for battery,
+  -- 120 only if you care more about scroll animation than heat.
+  vim.g.neovide_refresh_rate                = 120
   vim.g.neovide_refresh_rate_idle           = 5
 
   -- Quality-of-life polish.
