@@ -64,3 +64,4 @@ export DOCKER_HOST="unix:///Applications/Finch/lima/data/finch/sock/finch.sock"
 export ALIYUN_KEY="/Users/raymond/Library/CloudStorage/OneDrive-个人/拓洲科技项目资料/阿里云服务器/tozoa.pem"
 
 alias docker=finch
+alias rm=trash
