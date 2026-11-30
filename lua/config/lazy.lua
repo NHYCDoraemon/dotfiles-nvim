@@ -21,6 +21,15 @@ require("lazy").setup({
     -- import/override with your plugins
     { import = "plugins" },
   },
+  -- Network tuning. Set NVIM_GITHUB_MIRROR (e.g. https://ghfast.top) on slow
+  -- networks; unset keeps the default github.com URLs.
+  concurrency = 1,
+  git = {
+    url_format = (vim.env.NVIM_GITHUB_MIRROR and (vim.env.NVIM_GITHUB_MIRROR .. "/https://github.com/%s.git"))
+      or "https://github.com/%s.git",
+    timeout = 900,
+    filter = false,
+  },
   defaults = {
     -- By default, only LazyVim plugins will be lazy-loaded. Your custom plugins will load during startup.
     -- If you know what you're doing, you can set this to `true` to have all your custom plugins lazy-loaded by default.

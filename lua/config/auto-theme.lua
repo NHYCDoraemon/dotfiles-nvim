@@ -32,6 +32,17 @@ M.current = nil    -- tracked mode target; avoids the rose-pine "colors_name" qu
 
 --- @return boolean is the system currently in Dark mode
 function M.is_dark()
+  -- Linux: `defaults` doesn't exist; follow the desktop color-scheme when available.
+  if vim.fn.has("mac") == 0 then
+    local ok, out =
+      pcall(vim.fn.system, "gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null")
+    if ok and out and tostring(out):find("prefer%-dark") then
+      return true
+    end
+    local ok2, bg =
+      pcall(vim.fn.system, "gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null")
+    return not (ok2 and bg and tostring(bg):lower():find("light"))
+  end
   local out = vim.fn.trim(vim.fn.system("defaults read -g AppleInterfaceStyle 2>/dev/null"))
   return out == "Dark"
 end
